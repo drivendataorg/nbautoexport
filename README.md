@@ -27,6 +27,7 @@ Then, to register `nbautoexport` to run automatically while using Jupyter Notebo
 nbautoexport install
 ```
 
+The command prints the full path to the Jupyter configuration file containing the post-save hook.
 If you already have a Jupyter server running, you will need to restart it for this to take effect.
 
 ## Simple usage
