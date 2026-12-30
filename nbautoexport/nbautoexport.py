@@ -2,13 +2,17 @@ import logging
 from pathlib import Path
 from typing import List, Optional
 
-from jupyter_core.paths import jupyter_config_dir
 from packaging.version import parse as parse_version
 import typer
 
 from nbautoexport.clean import find_files_to_clean
 from nbautoexport.export import export_notebook
-from nbautoexport.jupyter_config import block_regex, install_post_save_hook, version_regex
+from nbautoexport.jupyter_config import (
+    block_regex,
+    default_jupyter_config_path,
+    install_post_save_hook,
+    version_regex,
+)
 from nbautoexport.sentinel import (
     CleanConfig,
     DEFAULT_EXPORT_FORMATS,
@@ -281,9 +285,11 @@ def install(
     nbautoexport's post-save function. If an nbautoexport initialization block already exists and
     is from an older version of nbautoexport, this command will replace it with an updated version.
     """
-    install_post_save_hook(config_path=jupyter_config)
+    config_path = jupyter_config or default_jupyter_config_path()
+    install_post_save_hook(config_path=config_path)
 
     typer.echo("nbautoexport post-save hook successfully installed with Jupyter.")
+    typer.echo(f"Jupyter config file: {config_path.expanduser().resolve()}")
     typer.echo(
         "If a Jupyter server is already running, you will need to restart it for nbautoexport "
         "to work."
@@ -360,9 +366,7 @@ def configure(
 
     # Check for installation in Jupyter config
     installed = False
-    jupyter_config_file = (
-        (Path(jupyter_config_dir()) / "jupyter_notebook_config.py").expanduser().resolve()
-    )
+    jupyter_config_file = default_jupyter_config_path().expanduser().resolve()
     if jupyter_config_file.exists():
         with jupyter_config_file.open("r", encoding="utf-8") as fp:
             jupyter_config_text = fp.read()
